@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101611">
+  <title>NEXUS — игровой чат</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <input id="roomInput" type="hidden" value="general">
+  <input id="voiceRoomInput" type="hidden" value="general">
+  <button id="joinButton" type="button" hidden>Подключить текстовый канал</button>
+
+  <div class="nexus-app">
+    <aside class="sidebar">
+      <header class="brand-row">
+        <div class="brand-mark">N</div>
+        <div class="brand-copy">
+          <div class="brand-name">NEXUS</div>
+          <div class="brand-tagline">GAME COMMUNICATION</div>
+        </div>
+        <div id="connectionStatus" class="connection-status" data-state="pending" role="status" title="Статус сервера">...</div>
+      </header>
+
+      <section class="server-card" aria-label="Сервер">
+        <div class="server-cover"><span>NEXUS</span><i></i><b></b></div>
+        <div class="server-card-bottom">
+          <div><strong>Игровой сервер</strong><small>Твоя команда на связи</small></div>
+          <span class="server-live-dot" title="Сервер активен"></span>
+        </div>
+      </section>
+
+      <nav class="channel-nav" aria-label="Каналы">
+        <div class="nav-heading"><span>ТЕКСТОВЫЕ КАНАЛЫ</span><span class="nav-heading-mark">＋</span></div>
+        <button class="channel-item is-active" type="button" data-room="general">
+          <span class="channel-symbol">#</span><span class="channel-name">Общий</span><span class="channel-check">●</span>
+        </button>
+        <button class="channel-item" type="button" data-room="game-chat">
+          <span class="channel-symbol">#</span><span class="channel-name">Игровой чат</span>
+        </button>
+        <button class="channel-item" type="button" data-room="clips">
+          <span class="channel-symbol">#</span><span class="channel-name">Моменты и клипы</span>
+        </button>
+
+        <div class="nav-heading voice-nav-heading"><span>ГОЛОСОВЫЕ КАНАЛЫ</span><span class="nav-heading-mark">＋</span></div>
+        <button class="channel-item voice-channel-item" type="button" data-voice-room="general">
+          <span class="channel-symbol voice-symbol">◖</span><span class="channel-name">Общий голосовой</span><span class="channel-count" data-count-for="general">0</span>
+        </button>
+        <button class="channel-item voice-channel-item" type="button" data-voice-room="squad">
+          <span class="channel-symbol voice-symbol">◖</span><span class="channel-name">Командный</span><span class="channel-count" data-count-for="squad">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-hint"><span class="hint-dot"></span> Лёгкий режим включён</div>
+
+      <footer class="profile-panel">
+        <div class="profile-avatar" id="profileAvatar">И</div>
+        <div class="profile-details">
+          <label class="profile-label" for="usernameInput">ТВОЁ ИМЯ</label>
+          <input id="usernameInput" type="text" value="Игрок" maxlength="24" autocomplete="nickname" aria-label="Имя в чате">
+          <span class="profile-state"><i></i> Локальный профиль</span>
+        </div>
+      </footer>
+    </aside>
+
+    <main class="main-area">
+      <header class="main-topbar">
+        <div class="channel-heading-main">
+          <span class="main-channel-hash">#</span>
+          <div><h1 id="mainChannelTitle">Общий</h1><p id="roomCaption">Общение команды и поиск игроков</p></div>
+        </div>
+        <div class="topbar-actions">
+          <div class="secure-label"><span></span> NEXUS NETWORK</div>
+          <button id="joinVoiceButton" class="button button-join-voice" type="button"><span class="button-voice-icon">◖</span> Подключиться к голосу</button>
+        </div>
+      </header>
+
+      <div class="workspace-grid">
+        <section class="chat-column" aria-label="Текстовый чат">
+          <div class="chat-context-bar">
+            <div class="context-channel-icon">#</div>
+            <div class="context-copy"><strong id="chatSectionTitle">Общий канал</strong><span>Свободное общение без лишней нагрузки</span></div>
+            <div class="chat-tools">
+              <span id="localStorageStatus" class="storage-indicator" title="Локальная история сообщений"><i></i> Локальная история</span>
+              <button id="clearRoomHistoryButton" class="icon-button" type="button" title="Очистить историю этой комнаты" aria-label="Очистить историю комнаты">⌫</button>
+              <button id="clearAllHistoryButton" class="icon-button icon-button-danger" type="button" title="Очистить всю историю" aria-label="Очистить всю историю">×</button>
+            </div>
+          </div>
+
+          <div id="messagesViewport" class="messages-viewport" role="log" aria-label="Сообщения" aria-live="off">
+            <div class="chat-welcome" id="chatWelcome">
+              <div class="welcome-mark">#</div>
+              <h2>Добро пожаловать в <span>NEXUS</span></h2>
+              <p>Это начало канала. Напиши первое сообщение команде.</p>
+            </div>
+            <div id="spacerTop" class="virtual-spacer" aria-hidden="true"></div>
+            <div id="messageRows"></div>
+            <div id="spacerBottom" class="virtual-spacer" aria-hidden="true"></div>
+          </div>
+
+          <form id="composer" class="composer">
+            <div class="composer-plus" aria-hidden="true">＋</div>
+            <textarea id="messageInput" rows="1" maxlength="2000" placeholder="Написать в #общий..." aria-label="Текст сообщения"></textarea>
+            <div class="composer-end"><span class="enter-hint">Enter ↵</span><button id="sendButton" class="send-button" type="submit" disabled aria-label="Отправить сообщение" title="Отправить сообщение">➤</button></div>
+          </form>
+          <div class="chat-footnote">Не теряй связь. Играй, общайся, побеждай.</div>
+        </section>
+
+        <aside class="members-sidebar" aria-label="Участники голосового канала">
+          <div class="members-heading"><span>ГОЛОСОВОЙ КАНАЛ</span><span id="voiceCount" class="members-count">0</span></div>
+          <div id="voiceStatus" class="voice-status" role="status">Ты пока не в голосовом канале</div>
+          <div id="voiceParticipants" class="voice-participants">
+            <div class="empty-members"><span>◖</span><p>Здесь пока тихо</p><small>Зайди в голосовой канал,<br>чтобы увидеть команду.</small></div>
+          </div>
+          <div class="members-tip"><span>●</span> Зелёный индикатор означает, что игрок говорит.</div>
+        </aside>
+      </div>
+
+      <section id="voiceDock" class="voice-dock" hidden aria-label="Управление голосом">
+        <div class="voice-dock-info"><span class="voice-dock-pulse"></span><div><strong id="voiceDockTitle">Голосовой канал</strong><small id="voiceDockSubtitle">Подключение...</small></div></div>
+        <div class="voice-dock-controls">
+          <button id="muteButton" class="voice-control" type="button" disabled title="Выключить микрофон" aria-label="Выключить микрофон"><span class="control-symbol">♩</span><span>Микрофон</span></button>
+          <button id="deafenButton" class="voice-control" type="button" disabled title="Отключить входящий звук" aria-label="Отключить входящий звук"><span class="control-symbol">◖</span><span>Звук</span></button>
+          <button id="leaveVoiceButton" class="voice-control voice-control-leave" type="button" disabled title="Выйти из голосового канала"><span class="control-symbol">×</span><span>Отключиться</span></button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="remoteAudios" class="remote-audios" aria-label="Аудиопотоки участников"></div>
+</body>
+</html>
